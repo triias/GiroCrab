@@ -920,7 +920,11 @@ impl FinTsConnector {
     }
 
     pub(super) fn sec(&self) -> String {
-        if self.rah.is_some() || self.st.single_step || self.st.sec_func.is_empty() {
+        if self.rah.is_some()
+            || self.st.single_step
+            || self.st.sec_func.is_empty()
+            || self.hktan_unsupported()
+        {
             "999".into()
         } else {
             self.st.sec_func.clone()

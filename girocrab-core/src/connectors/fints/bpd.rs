@@ -195,6 +195,15 @@ impl FinTsConnector {
             .and_then(|vs| vs.iter().copied().filter(|v| ours.contains(v)).max())
     }
 
+    /// The bank announces HKTAN (HITANS) only in versions this client cannot send. Pre-PSD2
+    /// servers such as PayCenter (VIMpay, BLZ 70017000) offer HITANS 1–5, GiroCrab speaks 6
+    /// and 7; our fallback version 7 ends the dialog init with 9980 ("Abgebrochen -
+    /// Zweischrittdialog"). Such a bank is served one-step (999), like after a 9010 refusal.
+    pub(super) fn hktan_unsupported(&self) -> bool {
+        self.st.versions.get("HKTAN").is_some_and(|v| !v.is_empty())
+            && self.negotiated("HKTAN").is_none()
+    }
+
     /// Like `negotiated`, but falls back to our highest version when the bank
     /// sent no parameters for it (e.g. before the first BPD).
     pub(super) fn version(&self, tx: &str) -> u32 {

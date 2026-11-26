@@ -233,6 +233,31 @@ async fn dialog_init_9010_falls_back_to_single_step_and_persists() {
 }
 
 #[tokio::test]
+async fn bank_with_only_pre_psd2_hktan_versions_opens_one_step() {
+    // PayCenter (VIMpay) announces HITANS 1–5 only; our HKTAN 7 would end in 9980.
+    let state = serde_json::json!({"system_id": "123", "sec_func": "911", "tan_method_name": "", "tan_medium": "", "versions": {"HKTAN": [1, 2, 3, 4, 5]}, "tan_required": {}});
+    let (url, seen) = mock_bank(vec![ACCEPT]);
+    let mut c = two_step_connector(&url, state);
+    assert_eq!(c.sec(), "999");
+    let phase = c.open_dialog(&test_ctx()).await.unwrap();
+    assert!(matches!(phase, Phase::Ready));
+    let seen = seen.lock().unwrap();
+    assert_eq!(seen.len(), 1);
+    assert!(!has_hktan(&seen[0]), "{:?}", seen[0]);
+}
+
+#[test]
+fn bank_with_a_supported_hktan_version_stays_two_step() {
+    let state = serde_json::json!({"system_id": "123", "sec_func": "946", "tan_method_name": "", "tan_medium": "", "versions": {"HKTAN": [5, 6]}, "tan_required": {}});
+    let c = two_step_connector("http://127.0.0.1:9/fints", state);
+    assert_eq!(c.sec(), "946");
+    // no HITANS learned yet (before the first BPD): nothing to decide, stays two-step
+    let state = serde_json::json!({"system_id": "123", "sec_func": "946", "tan_method_name": "", "tan_medium": "", "versions": {}, "tan_required": {}});
+    let c = two_step_connector("http://127.0.0.1:9/fints", state);
+    assert_eq!(c.sec(), "946");
+}
+
+#[tokio::test]
 async fn pending_receipts_are_sent_once_and_rejected_ones_dropped() {
     let state = serde_json::json!({"system_id": "123", "sec_func": "999", "tan_method_name": "", "tan_medium": "", "versions": {"HKQTG": [1]}, "tan_required": {}, "pending_receipts": ["0102", "0304"]});
     const REJECT: &str = "HNHBK:1:3+000000000000+300+DIALOG1+1'HIRMG:2:2+9050::Teilweise fehlerhaft.'HIRMS:3:2:3+9210::Quittung unbekannt.'";
