@@ -537,6 +537,10 @@ struct MainSplitView: View {
                 }
             }
             .frame(minHeight: 0, maxHeight: .infinity)
+            // Eigenes Theme: sichtbare Linie zur Seitenleiste und Werkzeugleiste in der Spaltenfarbe.
+            .overlay(alignment: .leading) { Theme.systemSeparator.frame(width: 1).ignoresSafeArea() }
+            .toolbarBackground(Theme.systemBackground, for: .windowToolbar)
+            .toolbarBackground(.visible, for: .windowToolbar)
             // min widths: 240 (sidebar) + 560 + 280 (inspector) keep the minimum window size.
             // Must not depend on `inspectorWidth`: the split view re-lays out whenever these
             // change, which made the column jump while the splitter was dragged (#828).
@@ -545,6 +549,8 @@ struct MainSplitView: View {
         }
         .navigationSplitViewStyle(.balanced)
         .sidebarDividerToTop()
+        // Eigenes Theme: durchgehende Linie unter der Werkzeugleiste, über alle drei Spalten.
+        .overlay(alignment: .top) { Theme.systemSeparator.frame(height: 1).allowsHitTesting(false) }
     }
 
     /// Draggable grip between the booking column and the inspector; the system

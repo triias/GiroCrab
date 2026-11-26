@@ -53,8 +53,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static func applyWindowBackground() {
         let canvas = NSColor(name: nil) { appearance in
             appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-                ? NSColor(srgbRed: 0x0F / 255, green: 0x17 / 255, blue: 0x2A / 255, alpha: 1)
-                : NSColor(srgbRed: 0xF8 / 255, green: 0xFA / 255, blue: 0xFC / 255, alpha: 1)
+                ? NSColor(srgbRed: 0, green: 0, blue: 0, alpha: 1)
+                : NSColor(srgbRed: 0xF5 / 255, green: 0xF5 / 255, blue: 0xF5 / 255, alpha: 1)
         }
         for window in NSApp.windows where window.styleMask.contains(.titled) && window.backgroundColor != canvas {
             window.backgroundColor = canvas
@@ -124,6 +124,8 @@ struct GiroCrabMacApp: App {
     // The model is built here, once and outside the body's dependency tracking
     // (see GiroCrabScenes.prepare).
     init() {
+        // Eigenes Theme: schwebende Scrollbalken ohne graue Spur, auch mit angeschlossener Maus.
+        UserDefaults.standard.register(defaults: ["AppleShowScrollBars": "WhenScrolling"])
         // Frontmost before the first Touch ID prompt, also via `swift run`.
         NSApplication.shared.setActivationPolicy(.regular)
         if LaunchOptions.current.screenshotPath == nil {

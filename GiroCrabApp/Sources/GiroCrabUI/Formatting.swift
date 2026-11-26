@@ -42,10 +42,10 @@ struct ThemeShade: Equatable {
 /// "Daylight" / "Nightfall" design tokens: calm, high-contrast UI that follows
 /// the system appearance (light: slate on white, dark: slate on deep navy).
 enum Theme {
-    static let canvasSpec = ThemeShade(light: "#F8FAFC", dark: "#0F172A")
-    static let cardSpec = ThemeShade(light: "#FFFFFF", dark: "#1E293B")
+    static let canvasSpec = ThemeShade(light: "#F5F5F5", dark: "#000000")
+    static let cardSpec = ThemeShade(light: "#FFFFFF", dark: "#141414")
     static let canvas = canvasSpec.color
-    static let sidebar = Color(light: "#F3F4F6", dark: "#0B1220")
+    static let sidebar = Color(light: "#F5F5F5", dark: "#000000")
     static let card = cardSpec.color
     /// Surfaces text sits on (hex per appearance), for the contrast audit.
     static let surfaceHex: [(name: String, light: String, dark: String)] = [
@@ -54,17 +54,17 @@ enum Theme {
     // Text colours meet 4.5:1 on canvas and card (HIG / WCAG AA); "Kontrast
     // erhöhen" gets stronger variants. `textSpecs` lists every token used as
     // text, `badgePairs` the text-on-badge combinations (ThemeContrastTests).
-    static let borderSpec = ThemeShade(light: "#E2E8F0", dark: "#334155", lightHighContrast: "#94A3B8", darkHighContrast: "#64748B")
-    static let textSpec = ThemeShade(light: "#0F172A", dark: "#F1F5F9", lightHighContrast: "#000000", darkHighContrast: "#FFFFFF")
-    static let secondarySpec = ThemeShade(light: "#4B5A70", dark: "#A3B1C4", lightHighContrast: "#1E293B", darkHighContrast: "#E2E8F0")
-    static let tertiarySpec = ThemeShade(light: "#64748B", dark: "#8494AA", lightHighContrast: "#334155", darkHighContrast: "#CBD5E1")
-    static let outflowSpec = ThemeShade(light: "#0F172A", dark: "#F1F5F9", lightHighContrast: "#000000", darkHighContrast: "#FFFFFF")
+    static let borderSpec = ThemeShade(light: "#E5E5E5", dark: "#262626", lightHighContrast: "#A3A3A3", darkHighContrast: "#737373")
+    static let textSpec = ThemeShade(light: "#0A0A0A", dark: "#F5F5F5", lightHighContrast: "#000000", darkHighContrast: "#FFFFFF")
+    static let secondarySpec = ThemeShade(light: "#525252", dark: "#A3A3A3", lightHighContrast: "#262626", darkHighContrast: "#E5E5E5")
+    static let tertiarySpec = ThemeShade(light: "#6B6B6B", dark: "#8A8A8A", lightHighContrast: "#404040", darkHighContrast: "#D4D4D4")
+    static let outflowSpec = ThemeShade(light: "#0A0A0A", dark: "#F5F5F5", lightHighContrast: "#000000", darkHighContrast: "#FFFFFF")
     /// Emerald; light #047857 (was #059669, only 3.8:1 on white).
     static let inflowSpec = ThemeShade(light: "#047857", dark: "#34D399", lightHighContrast: "#065F46", darkHighContrast: "#6EE7B7")
     static let inflowBadgeSpec = ThemeShade(light: "#ECFDF5", dark: "#064E3B", lightHighContrast: "#D1FAE5", darkHighContrast: "#022C22")
     static let chargeSpec = ThemeShade(light: "#B91C1C", dark: "#F87171", lightHighContrast: "#991B1B", darkHighContrast: "#FCA5A5")
     static let outflowBadgeSpec = ThemeShade(light: "#FEF2F2", dark: "#5B1B1B", lightHighContrast: "#FEE2E2", darkHighContrast: "#450A0A")
-    static let loanSpec = ThemeShade(light: "#64748B", dark: "#94A3B8", lightHighContrast: "#334155", darkHighContrast: "#CBD5E1")
+    static let loanSpec = ThemeShade(light: "#6B6B6B", dark: "#A3A3A3", lightHighContrast: "#404040", darkHighContrast: "#D4D4D4")
     static let warningSpec = ThemeShade(light: "#B45309", dark: "#F59E0B", lightHighContrast: "#92400E", darkHighContrast: "#FBBF24")
     static let investSpec = ThemeShade(light: "#1F7A5C", dark: "#5EC79F", lightHighContrast: "#176B4F", darkHighContrast: "#86EFAC")
     static let negativeSpec = ThemeShade(light: "#B91C1C", dark: "#F87171", lightHighContrast: "#991B1B", darkHighContrast: "#FCA5A5")
@@ -72,9 +72,10 @@ enum Theme {
     /// System surfaces for the flat main columns: they follow Light/Dark and
     /// the user's accent/accessibility settings instead of a hardcoded white.
     #if os(macOS)
-    static let systemSurface = Color(nsColor: .controlBackgroundColor)
-    static let systemBackground = Color(nsColor: .windowBackgroundColor)
-    static let systemSeparator = Color(nsColor: .separatorColor)
+    // Eigenes Theme (neutral): feste Flächen statt Systemgrau, damit Dunkel echtes Schwarz ist.
+    static let systemSurface = Color(light: "#F5F5F5", dark: "#141414")
+    static let systemBackground = Color(light: "#FFFFFF", dark: "#000000")
+    static let systemSeparator = Color(light: "#E5E5E5", dark: "#262626", lightHighContrast: "#A3A3A3", darkHighContrast: "#737373")
     #else
     static let systemSurface = Color(uiColor: .secondarySystemBackground)
     static let systemBackground = Color(uiColor: .systemBackground)
@@ -129,9 +130,9 @@ enum Theme {
     static let warning = warningSpec.color
     static let invest = investSpec.color
     static let negative = negativeSpec.color
-    static let personFill = Color(light: "#E2E8F0", dark: "#334155")
-    static let personText = Color(light: "#475569", dark: "#CBD5E1")
-    static let neutralTile = Color(light: "#F1F3F5", dark: "#273449")
+    static let personFill = Color(light: "#E5E5E5", dark: "#262626")
+    static let personText = Color(light: "#525252", dark: "#D4D4D4")
+    static let neutralTile = Color(light: "#F0F0F0", dark: "#1F1F1F")
 }
 
 /// Card with a 1px hairline border.
@@ -391,7 +392,7 @@ extension Color {
         Scanner(string: s).scanHexInt64(&v)
         let r = Double((v >> 16) & 0xFF), g = Double((v >> 8) & 0xFF), b = Double(v & 0xFF)
         let lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255
-        let light = lum > 0.72 ? "#0F172A" : "#" + s
+        let light = lum > 0.72 ? "#0A0A0A" : "#" + s
         return Color(
             light: light,
             dark: ReadableColor.onDark(hex: s, minContrast: 4.5),
@@ -403,7 +404,7 @@ extension Color {
 /// Contrast helpers for `Color.readable` (pure, testable).
 enum ReadableColor {
     /// The lightest dark-theme surface (`Theme.card`) – the worst case.
-    static let darkSurface = "1E293B"
+    static let darkSurface = "141414"
 
     /// WCAG relative luminance of `#RRGGBB` / `RRGGBB`.
     static func luminance(hex: String) -> Double {
